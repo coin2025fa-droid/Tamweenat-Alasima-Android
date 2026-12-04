@@ -18,7 +18,7 @@ jobs:
       - name: Extract Android Project
         run: |
           mkdir project
-          unzip -q *.zip -d project
+          unzip -q Tamweenat_Alasima_Android_Project_FIXED.zip -d project
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -26,17 +26,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Build Android APK
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
         run: |
-          GRADLE_FILE=$(find project -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLE_FILE" ]; then
-            echo "Gradle wrapper not found"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$GRADLE_FILE")
+          PROJECT_DIR=$(find project -name settings.gradle -type f | head -n 1 | xargs dirname)
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
